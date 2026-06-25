@@ -4,11 +4,14 @@
 # Directory where recordings are saved
 VIDEO_DIR="$HOME/Videos"
 
-# Directory where screenshots are saved  
+# Directory where screenshots are saved
 PICTURE_DIR="$HOME/Pictures"
 
 # Audio source name from pactl (or "default" for system default)
+# Run: pactl list sources short
 AUDIO_SOURCE="default"
 
-# Video format (mp4 recommended)
-VIDEO_FORMAT="mp4"
+# Audio enhancement preset (shown after recording stops)
+# "normal" = moderate loudness + normal noise suppression
+# "high"   = loud + high noise suppression (good for YouTube)
+AUDIO_PRESET="normal"
