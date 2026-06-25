@@ -1,0 +1,14 @@
+# Screenr Configuration
+# Edit this file or use Super+Alt+M to change microphone
+
+# Directory where recordings are saved
+VIDEO_DIR="$HOME/Videos"
+
+# Directory where screenshots are saved  
+PICTURE_DIR="$HOME/Pictures"
+
+# Audio source name from pactl (or "default" for system default)
+AUDIO_SOURCE="default"
+
+# Video format (mp4 recommended)
+VIDEO_FORMAT="mp4"

@@ -1,0 +1,8 @@
+{
+  "name": "Screenr Indicator",
+  "description": "Shows a red dot in the top bar when screen recording is active",
+  "uuid": "screenr@screenr",
+  "version": 1,
+  "shell-version": ["45", "46", "47", "48"],
+  "url": ""
+}
