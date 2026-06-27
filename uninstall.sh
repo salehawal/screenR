@@ -56,6 +56,7 @@ rm -rf "$INSTALL_DIR"
 rm -f "$HOME/.local/bin/screenr-record"
 rm -f "$HOME/.local/bin/screenr-screenshot"
 rm -f "$HOME/.local/bin/screenr-mic-select"
+rm -f "$HOME/.local/bin/screenr-app"
 success "Scripts removed"
 
 echo ""

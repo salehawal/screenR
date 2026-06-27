@@ -82,14 +82,16 @@ mkdir -p "$INSTALL_DIR"
 cp "$SCRIPT_DIR/recorder-daemon.sh" "$INSTALL_DIR/"
 cp "$SCRIPT_DIR/screenshot.sh"      "$INSTALL_DIR/"
 cp "$SCRIPT_DIR/mic-select.sh"      "$INSTALL_DIR/"
+cp "$SCRIPT_DIR/screenr-app.py"     "$INSTALL_DIR/"
 
-chmod +x "$INSTALL_DIR"/*.sh
+chmod +x "$INSTALL_DIR"/*.sh "$INSTALL_DIR/screenr-app.py"
 
 # Symlinks in ~/.local/bin for easy terminal access
 mkdir -p "$HOME/.local/bin"
 ln -sf "$INSTALL_DIR/recorder-daemon.sh" "$HOME/.local/bin/screenr-record"
 ln -sf "$INSTALL_DIR/screenshot.sh"      "$HOME/.local/bin/screenr-screenshot"
 ln -sf "$INSTALL_DIR/mic-select.sh"      "$HOME/.local/bin/screenr-mic-select"
+ln -sf "$INSTALL_DIR/screenr-app.py"     "$HOME/.local/bin/screenr-app"
 
 success "Scripts installed"
 

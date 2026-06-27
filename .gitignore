@@ -1,0 +1,18 @@
+# Python environment and cache
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+env/
+
+# Editor backup files (Vim creates these with ~)
+*~
+*.swp
+*.swo
+
+# System/IDE
+.DS_Store
+
+# Logs
+*.log
