@@ -31,13 +31,13 @@ The installer handles all other dependencies automatically.
 
 ## Install
 
-1. Clone or extract the project:
+One command. No clone needed:
 
 ```bash
-cd screenr
+curl -fsSL https://raw.githubusercontent.com/salehawal/screenR/main/install.sh | sh
 ```
 
-2. Run the installer:
+Or install from a local copy of the project:
 
 ```bash
 chmod +x install.sh
@@ -52,6 +52,9 @@ The installer will:
 5. Register hotkeys via GNOME Settings + sxhkd
 6. Write a default config to `~/.config/screenr/config`
 7. Start sxhkd immediately (hotkeys work right away)
+
+When you install with `curl`, the installer downloads the app files from GitHub first.
+It needs `curl` and an internet connection.
 
 **After install: log out and back in** to activate the red dot indicator.
 
