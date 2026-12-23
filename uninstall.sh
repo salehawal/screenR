@@ -47,7 +47,21 @@ for slot in screenr-toggle screenr-screenshot screenr-mic; do
     gsettings reset "${BASE}.custom-keybinding:${CUSTOM_PATH}/${slot}/" command 2>/dev/null || true
     gsettings reset "${BASE}.custom-keybinding:${CUSTOM_PATH}/${slot}/" binding 2>/dev/null || true
 done
-gsettings set $BASE custom-keybindings "[]" 2>/dev/null || true
+# Remove only the Screenr paths from the list. Keep other bindings.
+if command -v python3 >/dev/null 2>&1; then
+    CUR_BINDINGS=$(gsettings get "$BASE" custom-keybindings 2>/dev/null || echo '[]')
+    NEW_BINDINGS=$(python3 -c '
+import ast, sys
+raw = sys.argv[1].strip()
+try:
+    items = [str(i) for i in ast.literal_eval(raw)]
+except Exception:
+    items = []
+items = [i for i in items if not i.startswith(sys.argv[2])]
+print("[" + ", ".join("'" + i + "'" for i in items) + "]")
+' "$CUR_BINDINGS" "${CUSTOM_PATH}/screenr-")
+    gsettings set "$BASE" custom-keybindings "$NEW_BINDINGS" 2>/dev/null || true
+fi
 success "Keybindings removed"
 
 # Remove scripts and symlinks

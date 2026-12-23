@@ -65,32 +65,96 @@ chmod +x "$SRC_DIR"/*.sh 2>/dev/null || true
 # =============================================================================
 info "Installing dependencies..."
 
-MISSING=""
-for pkg in grim libnotify-bin zenity sxhkd ffmpeg pulseaudio-utils flatpak; do
-    if ! dpkg -s "$pkg" >/dev/null 2>&1; then
-        MISSING="$MISSING $pkg"
+# Commands the app needs, and the Debian/Ubuntu package that provides each one.
+pkg_for_cmd() {
+    case "$1" in
+        grim)        echo "grim" ;;
+        ffmpeg)      echo "ffmpeg" ;;
+        notify-send) echo "libnotify-bin" ;;
+        zenity)      echo "zenity" ;;
+        pactl)       echo "pulseaudio-utils" ;;
+        sxhkd)       echo "sxhkd" ;;
+        flatpak)     echo "flatpak" ;;
+        *)           echo "$1" ;;
+    esac
+}
+
+# Second package name to try when the first one is not in the repositories.
+fallback_pkg_for_cmd() {
+    case "$1" in
+        pactl) echo "pipewire-pulse" ;;
+        *)     echo "" ;;
+    esac
+}
+
+apt_install() {
+    if [ "$(id -u)" -eq 0 ]; then
+        apt-get install -y "$@" < /dev/null
+    else
+        sudo apt-get install -y "$@" < /dev/null
+    fi
+}
+
+apt_update() {
+    if [ "$(id -u)" -eq 0 ]; then
+        apt-get update < /dev/null
+    else
+        sudo apt-get update < /dev/null
+    fi
+}
+
+NEED_CMDS="ffmpeg grim notify-send zenity pactl sxhkd flatpak"
+MISSING_CMDS=""
+MISSING_PKGS=""
+
+for cmd in $NEED_CMDS; do
+    if ! command -v "$cmd" >/dev/null 2>&1; then
+        MISSING_CMDS="$MISSING_CMDS $cmd"
+        MISSING_PKGS="$MISSING_PKGS $(pkg_for_cmd "$cmd")"
     fi
 done
 
-if [ -n "$MISSING" ]; then
-    info "Installing:$MISSING"
-    if [ "$(id -u)" -eq 0 ]; then
-        apt-get install -y $MISSING < /dev/null
-    else
-        sudo apt-get install -y $MISSING < /dev/null
+if [ -n "$MISSING_PKGS" ]; then
+    info "Installing:$MISSING_PKGS"
+    if ! apt_install $MISSING_PKGS; then
+        warn "First install attempt failed — updating package lists and retrying"
+        apt_update || true
+        # Retry one package at a time so one bad package does not block the rest.
+        for pkg in $MISSING_PKGS; do
+            apt_install "$pkg" || warn "Could not install $pkg"
+        done
     fi
 else
     success "All dependencies already installed"
 fi
 
-# Verify tools are usable
-for cmd in ffmpeg grim notify-send zenity pactl sxhkd flatpak; do
+# Try a fallback package for each command that is still missing.
+for cmd in $MISSING_CMDS; do
     if ! command -v "$cmd" >/dev/null 2>&1; then
-        error "$cmd not found after install — please install it manually"
-        exit 1
+        fb=$(fallback_pkg_for_cmd "$cmd")
+        if [ -n "$fb" ]; then
+            info "Trying $fb to provide $cmd..."
+            apt_install "$fb" || warn "Could not install $fb"
+        fi
     fi
 done
-success "Dependencies verified"
+
+# Verify tools are usable. Report what is missing, but do not stop the install.
+MISSING_AFTER=""
+for cmd in $NEED_CMDS; do
+    if ! command -v "$cmd" >/dev/null 2>&1; then
+        MISSING_AFTER="$MISSING_AFTER $cmd"
+    fi
+done
+
+if [ -n "$MISSING_AFTER" ]; then
+    for cmd in $MISSING_AFTER; do
+        warn "'$cmd' is still missing. Try: sudo apt-get install $(pkg_for_cmd "$cmd")"
+    done
+    warn "Installation continues, but features that need these tools will not work."
+else
+    success "Dependencies verified"
+fi
 
 # =============================================================================
 # 2. Install gpu-screen-recorder flatpak
@@ -181,12 +245,29 @@ gsettings set "${BASE}.custom-keybinding:${CUSTOM_PATH}/screenr-mic/"        nam
 gsettings set "${BASE}.custom-keybinding:${CUSTOM_PATH}/screenr-mic/"        command "$INSTALL_DIR/mic-select.sh"
 gsettings set "${BASE}.custom-keybinding:${CUSTOM_PATH}/screenr-mic/"        binding "<Super><Alt>m"
 
-gsettings set $BASE custom-keybindings "[
-  '${CUSTOM_PATH}/screenr-toggle/',
-  '${CUSTOM_PATH}/screenr-screenshot/',
-  '${CUSTOM_PATH}/screenr-mic/'
-]"
-success "GNOME keybindings registered"
+# Add the Screenr entries to the existing list. Keep every other binding.
+if command -v python3 >/dev/null 2>&1; then
+    CUR_BINDINGS=$(gsettings get "$BASE" custom-keybindings)
+    NEW_BINDINGS=$(python3 -c '
+import ast, sys
+raw = sys.argv[1].strip()
+try:
+    items = [str(i) for i in ast.literal_eval(raw)]
+except Exception:
+    items = []
+for path in sys.argv[2:]:
+    if path not in items:
+        items.append(path)
+print("[" + ", ".join("'" + i + "'" for i in items) + "]")
+' "$CUR_BINDINGS" \
+        "${CUSTOM_PATH}/screenr-toggle/" \
+        "${CUSTOM_PATH}/screenr-screenshot/" \
+        "${CUSTOM_PATH}/screenr-mic/")
+    gsettings set "$BASE" custom-keybindings "$NEW_BINDINGS"
+    success "GNOME keybindings registered (existing bindings kept)"
+else
+    warn "python3 not found — add the Screenr keybindings manually"
+fi
 
 # =============================================================================
 # 7. Setup sxhkd as primary hotkey daemon
