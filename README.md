@@ -45,7 +45,7 @@ chmod +x install.sh
 ```
 
 The installer will:
-1. Install system packages (`ffmpeg`, `grim`, `sxhkd`, `zenity`, `libnotify-bin`)
+1. Install system packages (`ffmpeg`, `grim`, `sxhkd`, `zenity`, `libnotify-bin`, `pulseaudio-utils`, `flatpak`)
 2. Install **gpu-screen-recorder** from Flathub (if not already installed)
 3. Copy scripts to `~/.local/share/screenr/`
 4. Install the GNOME Shell extension (red dot indicator)

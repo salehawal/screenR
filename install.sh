@@ -66,7 +66,7 @@ chmod +x "$SRC_DIR"/*.sh 2>/dev/null || true
 info "Installing dependencies..."
 
 MISSING=""
-for pkg in grim libnotify-bin zenity sxhkd ffmpeg; do
+for pkg in grim libnotify-bin zenity sxhkd ffmpeg pulseaudio-utils flatpak; do
     if ! dpkg -s "$pkg" >/dev/null 2>&1; then
         MISSING="$MISSING $pkg"
     fi
